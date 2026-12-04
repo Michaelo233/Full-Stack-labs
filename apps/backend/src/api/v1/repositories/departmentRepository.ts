@@ -1,54 +1,67 @@
-import { Guid } from "guid-typescript";
-import { departmentData } from "../data/departments";
+import { prisma } from "../../../lib/prisma";
 import type {
   AddEmployeeForm,
   Department,
+  Employee,
 } from "../types/department";
 
-let departments: Department[] = departmentData.map((department) => ({
-  ...department,
-  employees: department.employees.map((employee) => ({ ...employee })),
-}));
-
 export async function getAllDepartments(): Promise<Department[]> {
-  return [...departments]
-    .sort((left, right) => left.name.localeCompare(right.name))
-    .map((department) => ({
-      ...department,
-      employees: [...department.employees]
-        .sort((left, right) => left.lastName.localeCompare(right.lastName))
-        .map((employee) => ({ ...employee })),
-    }));
+  const departments = await prisma.department.findMany({
+    orderBy: { name: "asc" },
+    include: {
+      employees: {
+        orderBy: { lastName: "asc" },
+      },
+    },
+  });
+
+  return departments.map((department) => ({
+    id: department.id,
+    name: department.name,
+    employees: department.employees.map((employee) => ({
+      id: employee.id,
+      firstName: employee.firstName,
+      lastName: employee.lastName,
+    })),
+  }));
 }
 
 export async function addEmployeeToDepartment(
   input: AddEmployeeForm,
 ): Promise<Department> {
-  const department = departments.find(
-    (item) => item.name.toLowerCase() === input.department.trim().toLowerCase(),
-  );
+  const department = await prisma.department.findFirst({
+    where: { name: input.department.trim() },
+    include: { employees: true },
+  });
 
   if (!department) {
     throw new Error(`Department with name "${input.department}" not found.`);
   }
 
-  const updatedDepartment = {
-    ...department,
-    employees: [
-      ...department.employees,
-      {
-        id: Guid.create().toString(),
-        firstName: input.employeeFirstName.trim(),
-        lastName: input.employeeLastName.trim(),
-      },
-    ],
-  };
-  departments = departments.map((item) =>
-    item.id === department.id ? updatedDepartment : item,
-  );
+  const employee = await prisma.employee.create({
+    data: {
+      firstName: input.employeeFirstName.trim(),
+      lastName: input.employeeLastName.trim(),
+      departmentId: department.id,
+    },
+  });
+
+  const mappedEmployees: Employee[] = [
+    ...department.employees.map((currentEmployee) => ({
+      id: currentEmployee.id,
+      firstName: currentEmployee.firstName,
+      lastName: currentEmployee.lastName,
+    })),
+    {
+      id: employee.id,
+      firstName: employee.firstName,
+      lastName: employee.lastName,
+    },
+  ];
 
   return {
-    ...updatedDepartment,
-    employees: updatedDepartment.employees.map((employee) => ({ ...employee })),
+    id: department.id,
+    name: department.name,
+    employees: mappedEmployees,
   };
 }

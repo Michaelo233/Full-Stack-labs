@@ -13,6 +13,11 @@ build/
 out/
 *.tsbuildinfo
 
+# Prisma generated output
+/generated/prisma/
+/prisma/dev.db
+/prisma/dev.db*
+
 # Logs and runtime artifacts
 *.log
 npm-debug.log*

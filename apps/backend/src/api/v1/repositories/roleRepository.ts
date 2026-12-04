@@ -1,19 +1,23 @@
-import { Guid } from "guid-typescript";
-import { roleData } from "../data/roles";
+import { prisma } from "../../../lib/prisma";
 import type { Role } from "../types/department";
 
-let roles: Role[] = roleData.map((role) => ({
-  ...role,
-  employee: role.employee ? { ...role.employee } : undefined,
-}));
-
 export async function getAllRoles(): Promise<Role[]> {
-  return [...roles]
-    .sort((left, right) => left.title.localeCompare(right.title))
-    .map((role) => ({
-      ...role,
-      employee: role.employee ? { ...role.employee } : undefined,
-    }));
+  const roles = await prisma.role.findMany({
+    orderBy: { title: "asc" },
+    include: { employee: true },
+  });
+
+  return roles.map((role) => ({
+    id: role.id,
+    title: role.title,
+    employee: role.employee
+      ? {
+          id: role.employee.id,
+          firstName: role.employee.firstName,
+          lastName: role.employee.lastName,
+        }
+      : undefined,
+  }));
 }
 
 export async function createRole(
@@ -21,19 +25,30 @@ export async function createRole(
   firstName: string,
   lastName: string,
 ): Promise<Role> {
-  const employee = {
-    id: Guid.create().toString(),
-    firstName: firstName.trim(),
-    lastName: lastName.trim(),
-  };
-  const role: Role = {
-    id: Guid.create().toString(),
-    title: title.trim(),
-    employee,
-  };
+  const role = await prisma.role.create({
+    data: {
+      title,
+      employee: {
+        create: {
+          firstName,
+          lastName,
+        },
+      },
+    },
+    include: { employee: true },
+  });
 
-  roles = [...roles, role];
-  return { ...role, employee: { ...employee } };
+  return {
+    id: role.id,
+    title: role.title,
+    employee: role.employee
+      ? {
+          id: role.employee.id,
+          firstName: role.employee.firstName,
+          lastName: role.employee.lastName,
+        }
+      : undefined,
+  };
 }
 
 export async function assignEmployeeToRole(
@@ -41,7 +56,11 @@ export async function assignEmployeeToRole(
   firstName: string,
   lastName: string,
 ): Promise<Role> {
-  const role = roles.find((item) => item.id === roleId);
+  const role = await prisma.role.findUnique({
+    where: { id: roleId },
+    include: { employee: true },
+  });
+
   if (!role) {
     throw new Error(`Role with id "${roleId}" not found.`);
   }
@@ -49,16 +68,28 @@ export async function assignEmployeeToRole(
     throw new Error(`Role "${role.title}" is already occupied.`);
   }
 
-  const employee = {
-    id: Guid.create().toString(),
-    firstName: firstName.trim(),
-    lastName: lastName.trim(),
-  };
-  const updatedRole: Role = {
-    ...role,
-    employee,
-  };
-  roles = roles.map((item) => (item.id === roleId ? updatedRole : item));
+  const updatedRole = await prisma.role.update({
+    where: { id: roleId },
+    data: {
+      employee: {
+        create: {
+          firstName,
+          lastName,
+        },
+      },
+    },
+    include: { employee: true },
+  });
 
-  return { ...updatedRole, employee: { ...employee } };
+  return {
+    id: updatedRole.id,
+    title: updatedRole.title,
+    employee: updatedRole.employee
+      ? {
+          id: updatedRole.employee.id,
+          firstName: updatedRole.employee.firstName,
+          lastName: updatedRole.employee.lastName,
+        }
+      : undefined,
+  };
 }
