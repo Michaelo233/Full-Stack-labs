@@ -1,3 +1,4 @@
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/react";
 import pixellRiverLogo from "./pixell-river-logo.svg"
 import styles from "./Header.module.css";
 import { NavLink } from "react-router-dom";
@@ -30,6 +31,19 @@ export function Header() {
                 >
                     Organization
                 </NavLink>
+                <span className={styles.auth}>
+                    <Show when="signed-out">
+                        <SignInButton mode="modal">
+                            <button type="button">Log In</button>
+                        </SignInButton>
+                        <SignUpButton mode="modal">
+                            <button type="button">Register</button>
+                        </SignUpButton>
+                    </Show>
+                    <Show when="signed-in">
+                        <UserButton />
+                    </Show>
+                </span>
             </nav>
         </header>
     )
