@@ -1,4 +1,6 @@
+import { Show } from "@clerk/react";
 import styles from "../Features.module.css";
+import { SignInPrompt } from "../../auth/SignInPrompt";
 import { useFormInput } from "../../../hooks/useFormInput";
 import { useEmployees } from "../../../hooks/useEmployees";
 
@@ -91,51 +93,56 @@ export function Employees() {
             {error && <p className={styles.error}>{error}</p>}
             {departmentListElement}
         </section>
-        <section className={styles.input}>
-            <h2>Add New Employee</h2>
-            <form onSubmit={async e => {
-                e.preventDefault();
-                await handleEmployeeSubmit();
-            }}>
-                <div>
-                    <label>
-                        First Name: <input 
-                            name="firstName" 
-                            type="text" 
-                            value={firstName.value}
-                            onChange={e => {
-                                firstName.setValue(e.target.value);
-                                firstName.setMessages([]);
-                            }}
-                        /> 
-                    </label>
-                </div>
-                {firstName.messages.map(message => <p className={styles.error} key={message}>{message}</p>)}
-                <div>
-                    <label>
-                        Last Name: <input 
-                            name="lastName" 
-                            type="text" 
-                            value={lastName.value}
-                            onChange={e => {
-                                lastName.setValue(e.target.value);
-                                lastName.setMessages([]);
-                            }}
-                            />
-                    </label>
-                </div>
-                {lastName.messages.map(message => <p className={styles.error} key={message}>{message}</p>)}
-                <div>
-                    <label>
-                        Department: 
-                            {departmentDropdownInput}
-                    </label>
-                </div>
-                {department.messages.map(message => <p className={styles.error} key={message}>{message}</p>)}
-                <div>
-                    <input type="submit" disabled={loading} />
-                </div>
-            </form>
-        </section>
+        <Show when="signed-in">
+            <section className={styles.input}>
+                <h2>Add New Employee</h2>
+                <form onSubmit={async e => {
+                    e.preventDefault();
+                    await handleEmployeeSubmit();
+                }}>
+                    <div>
+                        <label>
+                            First Name: <input 
+                                name="firstName" 
+                                type="text" 
+                                value={firstName.value}
+                                onChange={e => {
+                                    firstName.setValue(e.target.value);
+                                    firstName.setMessages([]);
+                                }}
+                            /> 
+                        </label>
+                    </div>
+                    {firstName.messages.map(message => <p className={styles.error} key={message}>{message}</p>)}
+                    <div>
+                        <label>
+                            Last Name: <input 
+                                name="lastName" 
+                                type="text" 
+                                value={lastName.value}
+                                onChange={e => {
+                                    lastName.setValue(e.target.value);
+                                    lastName.setMessages([]);
+                                }}
+                                />
+                        </label>
+                    </div>
+                    {lastName.messages.map(message => <p className={styles.error} key={message}>{message}</p>)}
+                    <div>
+                        <label>
+                            Department: 
+                                {departmentDropdownInput}
+                        </label>
+                    </div>
+                    {department.messages.map(message => <p className={styles.error} key={message}>{message}</p>)}
+                    <div>
+                        <input type="submit" disabled={loading} />
+                    </div>
+                </form>
+            </section>
+        </Show>
+        <Show when="signed-out">
+            <SignInPrompt action="add employees" />
+        </Show>
     </>);
 }

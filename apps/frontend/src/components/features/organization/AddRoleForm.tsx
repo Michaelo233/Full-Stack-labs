@@ -1,5 +1,5 @@
 import { useFormInput } from "../../../hooks/useFormInput";
-import type { AddRoleForm as AddRoleFormInput } from "../../../types/role";
+import type { AddRoleForm as AddRoleFormInput } from "../../../types/Department";
 import styles from "../Features.module.css";
 
 interface AddRoleFormProps {

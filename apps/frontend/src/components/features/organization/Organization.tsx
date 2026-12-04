@@ -1,6 +1,8 @@
+import { Show } from "@clerk/react";
 import styles from "../Features.module.css";
 import { AddRoleForm } from "./AddRoleForm";
 import { useOrganizationRoles } from "../../../hooks/useOrganizationRoles";
+import { SignInPrompt } from "../../auth/SignInPrompt";
 
 export function Organization() {
     const { roles, loading, error, addRole } = useOrganizationRoles();
@@ -26,7 +28,12 @@ export function Organization() {
             </tbody>
             </table>
         </section>
-        <AddRoleForm loading={loading} error={error} onSubmit={addRole} />
+        <Show when="signed-in">
+            <AddRoleForm loading={loading} error={error} onSubmit={addRole} />
+        </Show>
+        <Show when="signed-out">
+            <SignInPrompt action="add or assign roles" />
+        </Show>
     </>);
 
 }
