@@ -1,8 +1,10 @@
+import { useAuth } from "@clerk/react";
 import { useEffect, useState } from "react";
 import { roleService } from "../services/roleServices";
-import type { AddRoleForm, Role } from "../types/role";
+import type { AddRoleForm, Role } from "../types/Department";
 
 export function useOrganizationRoles() {
+  const { getToken, isSignedIn } = useAuth();
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +40,14 @@ export function useOrganizationRoles() {
   async function addRole(input: AddRoleForm): Promise<boolean> {
     setError(null);
     try {
-      const updatedRole = await roleService.addRole(input);
+      if (!isSignedIn) {
+        throw new Error("Sign in to add or assign roles.");
+      }
+      const token = await getToken();
+      if (!token) {
+        throw new Error("Unable to authenticate your request.");
+      }
+      const updatedRole = await roleService.addRole(input, token);
       setRoles((currentRoles) => {
         const exists = currentRoles.some((role) => role.id === updatedRole.id);
         return exists

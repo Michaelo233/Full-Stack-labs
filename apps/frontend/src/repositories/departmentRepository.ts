@@ -1,7 +1,7 @@
 import type { 
     AddEmployeeForm,
     Department
-} from "../types/department";
+} from "../types/Department";
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL;
 const endpoint = `${baseUrl}/api/departments`;
@@ -19,11 +19,12 @@ export async function getAllDepartments(): Promise<Department[]> {
     return readJSON<Department[]>(response);
 }
 
-export async function addEmployeeToDepartment(input: AddEmployeeForm): Promise<Department> {
+export async function addEmployeeToDepartment(input: AddEmployeeForm, token: string): Promise<Department> {
     const response = await fetch(endpoint, {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
         },
         body: JSON.stringify(input)
     });

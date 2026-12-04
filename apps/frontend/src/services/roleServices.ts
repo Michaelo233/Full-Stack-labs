@@ -3,14 +3,14 @@ import {
   createRole,
   getAllRoles,
 } from "../repositories/roleRepository";
-import type { AddRoleForm, Role } from "../types/department";
+import type { AddRoleForm, Role } from "../types/Department";
 
 export const roleService = {
   async getAllRoles(): Promise<Role[]> {
     return getAllRoles();
   },
 
-  async addRole(input: AddRoleForm): Promise<Role> {
+  async addRole(input: AddRoleForm, token: string): Promise<Role> {
     const firstName = input.firstName.trim();
     const lastName = input.lastName.trim();
     const title = input.role.trim();
@@ -26,10 +26,10 @@ export const roleService = {
       throw new Error(`Role "${existingRole.title}" is already occupied.`);
     }
     if (existingRole) {
-      return assignEmployeeToRole(existingRole.id, firstName, lastName);
+      return assignEmployeeToRole(existingRole.id, firstName, lastName, token);
     }
 
-    return createRole({ role: title, firstName, lastName });
+    return createRole({ role: title, firstName, lastName }, token);
   },
 };
 

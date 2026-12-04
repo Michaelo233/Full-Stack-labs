@@ -1,8 +1,8 @@
-import dotenv from "dotenv";
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import { clerkMiddleware } from "@clerk/express";
 
-dotenv.config();
 import type {
   Request,
   Response,
@@ -21,6 +21,7 @@ if (!frontendUrl) {
 }
 
 app.use(cors({ origin: frontendUrl }));
+app.use(clerkMiddleware({ authorizedParties: [frontendUrl] }));
 app.use(express.json());
 
 app.use("/api/departments", departmentRoutes);

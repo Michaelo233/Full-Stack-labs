@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth } from "@clerk/express";
 import { roleController } from "../controllers/roleController";
 import {
   validateAddRole,
@@ -8,9 +9,10 @@ import {
 const roleRouter = Router();
 
 roleRouter.get("/", roleController.getAllRoles);
-roleRouter.post("/", validateAddRole, roleController.addRole);
+roleRouter.post("/", requireAuth(), validateAddRole, roleController.addRole);
 roleRouter.post(
   "/:roleId/assign",
+  requireAuth(),
   validateAssignEmployee,
   roleController.assignEmployee,
 );

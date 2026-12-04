@@ -1,8 +1,10 @@
+import { useAuth } from "@clerk/react";
 import { useEffect, useState } from "react";
 import { addEmployeeService } from "../services/employeeServices";
-import type { AddEmployeeForm, Department } from "../types/department";
+import type { AddEmployeeForm, Department } from "../types/Department";
 
 export function useEmployees() {
+  const { getToken, isSignedIn } = useAuth();
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -44,8 +46,16 @@ export function useEmployees() {
     setError(null);
 
     try {
+      if (!isSignedIn) {
+        throw new Error("Sign in to add employees.");
+      }
+      const token = await getToken();
+      if (!token) {
+        throw new Error("Unable to authenticate your request.");
+      }
+
       const updatedDepartment =
-        await addEmployeeService.addEmployee(input);
+        await addEmployeeService.addEmployee(input, token);
 
       setDepartments((current) =>
         current.map((department) =>

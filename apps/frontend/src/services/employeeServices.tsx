@@ -1,5 +1,5 @@
 import { getAllDepartments, addEmployeeToDepartment } from '../repositories/departmentRepository';
-import type { AddEmployeeForm, Department } from '../types/department';
+import type { AddEmployeeForm, Department } from '../types/Department';
 
 async function validateFormInput(input: AddEmployeeForm): Promise<string[]> {
     const errors: string[] = [];
@@ -26,7 +26,7 @@ export const addEmployeeService = {
         return getAllDepartments();
     },
 
-    async addEmployee(input: AddEmployeeForm): Promise<Department> {
+    async addEmployee(input: AddEmployeeForm, token: string): Promise<Department> {
         const errors = await validateFormInput(input);
         if (errors.length > 0) {
             throw new Error(errors.join(' '));
@@ -36,6 +36,6 @@ export const addEmployeeService = {
             department: input.department.trim(),
             employeeFirstName: input.employeeFirstName.trim(),
             employeeLastName: input.employeeLastName.trim()
-        });
+        }, token);
     }
 };
