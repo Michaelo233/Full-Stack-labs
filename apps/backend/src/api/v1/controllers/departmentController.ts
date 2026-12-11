@@ -19,6 +19,15 @@ export const departmentController = {
     } catch {
         res.status(500).json({ error: "Failed to add employee to department" });
     }
+  },
+
+  async removeEmployee(req: Request<{ employeeId: string }>, res: Response) {
+    try {
+      await departmentService.removeEmployee(req.params.employeeId);
+      res.status(204).end();
+    } catch {
+      res.status(500).json({ error: "Failed to remove employee from department" });
+    }
   }
 
 };

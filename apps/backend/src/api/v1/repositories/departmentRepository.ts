@@ -65,3 +65,9 @@ export async function addEmployeeToDepartment(
     employees: mappedEmployees,
   };
 }
+
+export async function removeEmployee(employeeId: string): Promise<void> {
+  await prisma.employee.delete({
+    where: { id: employeeId },
+  });
+}
