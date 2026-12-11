@@ -33,5 +33,14 @@ export const roleController = {
     } catch {
       res.status(500).json({ error: "Failed to assign employee to role" });
     }
+  },
+
+  async removeEmployee(req: Request<{ roleId: string }>, res: Response) {
+    try {
+      const role = await roleService.removeEmployee(req.params.roleId);
+      res.status(200).json(role);
+    } catch {
+      res.status(500).json({ error: "Failed to remove employee from role" });
+    }
   }
 };

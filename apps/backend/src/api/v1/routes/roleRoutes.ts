@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireAuth } from "@clerk/express";
 import { roleController } from "../controllers/roleController";
+import { requireAdmin } from "../middleware/requireAdmin";
 import {
   validateAddRole,
   validateAssignEmployee,
@@ -15,6 +16,12 @@ roleRouter.post(
   requireAuth(),
   validateAssignEmployee,
   roleController.assignEmployee,
+);
+roleRouter.delete(
+  "/:roleId/employee",
+  requireAuth(),
+  requireAdmin,
+  roleController.removeEmployee,
 );
 
 export default roleRouter;

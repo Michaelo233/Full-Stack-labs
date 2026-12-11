@@ -2,6 +2,7 @@ import {
   assignEmployeeToRole,
   createRole,
   getAllRoles,
+  removeEmployeeFromRole,
 } from "../repositories/roleRepository";
 import type { AddRoleForm, Role } from "../types/department";
 
@@ -16,5 +17,9 @@ export const roleService = {
 
   async assignEmployee(roleId: string, firstName: string, lastName: string): Promise<Role> {
     return assignEmployeeToRole(roleId, firstName, lastName);
+  },
+
+  async removeEmployee(roleId: string): Promise<Role> {
+    return removeEmployeeFromRole(roleId);
   },
 };

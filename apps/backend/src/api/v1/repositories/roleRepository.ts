@@ -93,3 +93,16 @@ export async function assignEmployeeToRole(
       : undefined,
   };
 }
+
+export async function removeEmployeeFromRole(roleId: string): Promise<Role> {
+  const role = await prisma.role.update({
+    where: { id: roleId },
+    data: { employeeId: null },
+  });
+
+  return {
+    id: role.id,
+    title: role.title,
+    employee: undefined,
+  };
+}
