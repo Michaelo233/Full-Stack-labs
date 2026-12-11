@@ -77,10 +77,41 @@ export function useEmployees() {
     }
   }
 
+  async function removeEmployee(employeeId: string): Promise<boolean> {
+    setError(null);
+
+    try {
+      if (!isSignedIn) {
+        throw new Error("Sign in to remove employees.");
+      }
+      const token = await getToken();
+      if (!token) {
+        throw new Error("Unable to authenticate your request.");
+      }
+
+      await addEmployeeService.removeEmployee(employeeId, token);
+      setDepartments((current) =>
+        current.map((department) => ({
+          ...department,
+          employees: department.employees.filter(
+            (employee) => employee.id !== employeeId,
+          ),
+        })),
+      );
+      return true;
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Unable to remove employee.",
+      );
+      return false;
+    }
+  }
+
   return {
     departments,
     loading,
     error,
     addEmployee,
+    removeEmployee,
   };
 }

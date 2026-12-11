@@ -30,3 +30,15 @@ export async function addEmployeeToDepartment(input: AddEmployeeForm, token: str
     });
     return readJSON<Department>(response);
 }
+
+export async function removeEmployeeFromDepartment(employeeId: string, token: string): Promise<void> {
+    const response = await fetch(`${endpoint}/employees/${employeeId}`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (!response.ok) {
+        throw new Error(`API error: ${response.status}`);
+    }
+}
