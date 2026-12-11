@@ -1,4 +1,4 @@
-import { Show } from "@clerk/react";
+import { Show, useUser } from "@clerk/react";
 import styles from "../Features.module.css";
 import { SignInPrompt } from "../../auth/SignInPrompt";
 import { useFormInput } from "../../../hooks/useFormInput";
@@ -13,14 +13,26 @@ export function Employees() {
         loading,
         error,
         addEmployee,
+        removeEmployee,
     } = useEmployees();
+    const { user } = useUser();
+    const isAdmin =
+        user?.primaryEmailAddress?.emailAddress.toLowerCase() === "oobikwere@rrc.ca";
 
     const departmentListElement = departments.map((d) => {
         return <section key={d.id}>
             <h2>{d.name}</h2>
             <ul className={styles.employees}>
-                {d.employees.map((e) => <li key={e.id}>
-                    {e.firstName} {e.lastName}
+                {d.employees.map((e) => <li className={styles.employeeRow} key={e.id}>
+                    <span>{e.firstName} {e.lastName}</span>
+                    {isAdmin && <button
+                        type="button"
+                        className={styles.removeButton}
+                        aria-label={`Remove ${e.firstName} ${e.lastName} from ${d.name}`}
+                        onClick={() => void removeEmployee(e.id)}
+                    >
+                        ×
+                    </button>}
                 </li>)}
             </ul>
         </section>
