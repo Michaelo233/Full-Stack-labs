@@ -39,3 +39,13 @@ export async function assignEmployeeToRole(roleId: string, firstName: string, la
     });
     return readJSON<Role>(response);
 }
+
+export async function removeEmployeeFromRole(roleId: string, token: string): Promise<Role> {
+    const response = await fetch(`${endpoint}/${roleId}/employee`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    return readJSON<Role>(response);
+}

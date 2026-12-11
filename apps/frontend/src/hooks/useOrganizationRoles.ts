@@ -65,5 +65,30 @@ export function useOrganizationRoles() {
     }
   }
 
-  return { roles, loading, error, addRole };
+  async function removeEmployee(roleId: string): Promise<boolean> {
+    setError(null);
+    try {
+      if (!isSignedIn) {
+        throw new Error("Sign in to remove employees.");
+      }
+      const token = await getToken();
+      if (!token) {
+        throw new Error("Unable to authenticate your request.");
+      }
+      const updatedRole = await roleService.removeEmployee(roleId, token);
+      setRoles((currentRoles) =>
+        currentRoles.map((role) =>
+          role.id === updatedRole.id ? updatedRole : role,
+        ),
+      );
+      return true;
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Unable to remove employee.",
+      );
+      return false;
+    }
+  }
+
+  return { roles, loading, error, addRole, removeEmployee };
 }
