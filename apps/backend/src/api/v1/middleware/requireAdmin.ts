@@ -1,32 +1,22 @@
-import { clerkClient, getAuth } from "@clerk/express";
-import type { NextFunction, Request, Response } from "express";
+import type { RequestHandler } from "express";
+import { getAuth } from "@clerk/express";
 
-const ADMIN_EMAIL = "oobikwere@rrc.ca";
+export const requireAdmin: RequestHandler = ( req, res, next ) => {
+  const auth = getAuth(req);
 
-export async function requireAdmin(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
-  const { userId } = getAuth(req);
-
-  if (!userId) {
-    res.status(401).json({ error: "Authentication required" });
+  if (!auth.isAuthenticated) {
+    res.status(401).json({
+      error: "You must be logged in."
+    });
     return;
   }
 
-  try {
-    const user = await clerkClient.users.getUser(userId);
-    const email = user.primaryEmailAddress?.emailAddress;
-
-    if (email?.toLowerCase() !== ADMIN_EMAIL) {
-      res.status(403).json({ error: "Administrator access required" });
-      return;
-    }
-
-    next();
-  } catch (error) {
-    console.error("Failed to verify administrator access", error);
-    res.status(500).json({ error: "Unable to verify administrator access" });
+  if (auth.sessionClaims.role !== "admin") {
+    res.status(403).json({
+      error: "Administrator access required."
+    });
+    return;
   }
-}
+  // If the user is authenticated and has the admin role, proceed to the next middleware or route handler
+  next();
+};
